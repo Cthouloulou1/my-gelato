@@ -1,9 +1,9 @@
 
 1. Rotameres (chi juste si |delta| <= 40 deg)
-                          chi1  chi1+2 complet   |dchi1|  |dchi2|  |dchi3|  |dchi4|
-     hybrid_chain_pep   68.6 %  48.7 %  44.4 %      39.6     46.9     61.3     77.1
- hybrid_chain_pep_chi   68.4 %  48.4 %  44.1 %      39.4     47.4     61.7     77.5
-hybrid_chain_pep_chi3   67.8 %  47.9 %  44.0 %      40.2     48.1     60.1     76.4
+                          chi1  chi1+2 complet complet*   |dchi1|  |dchi2|  |dchi3|  |dchi4|
+     hybrid_chain_pep   70.0 %  50.2 %  46.9 %   48.0 %      38.2     44.6     61.3     77.1
+ hybrid_chain_pep_chi   69.6 %  49.6 %  46.3 %   47.4 %      37.9     45.2     61.7     77.5
+hybrid_chain_pep_chi3   69.1 %  49.3 %  46.3 %   47.4 %      38.7     45.8     60.1     76.4
 
    chi1 juste par type d'acide amine
  type       hybrid_chain_pep   hybrid_chain_pep_chi  hybrid_chain_pep_chi3
@@ -24,13 +24,13 @@ hybrid_chain_pep_chi3   67.8 %  47.9 %  44.0 %      40.2     48.1     60.1     7
   THR                 50.3 %                 50.8 %                 51.6 %
   TRP                 84.8 %                 85.3 %                 84.2 %
   TYR                 91.0 %                 92.0 %                 91.1 %
-  VAL                 63.6 %                 62.1 %                 61.3 %
+  VAL                 78.3 %                 76.0 %                 76.0 %
 
 2. Origine des erreurs : residus a RMSD > 1 A, classes en sens de chaine > orientation (> 30 deg) > rotamere > decalage
                         echecs  sens de chaine     orientation        rotamere        decalage   repere sc local  forme
-     hybrid_chain_pep   39.4 %    0.0 % (  0%)    4.2 % ( 11%)   33.1 % ( 84%)    2.0 % (  5%)     9.4d    1.143  0.513
- hybrid_chain_pep_chi   38.9 %    0.0 % (  0%)    4.2 % ( 11%)   32.5 % ( 84%)    2.1 % (  5%)     9.4d    1.143  0.513
-hybrid_chain_pep_chi3   40.4 %    0.0 % (  0%)    4.8 % ( 12%)   33.3 % ( 82%)    2.3 % (  6%)    10.4d    1.174  0.523
+     hybrid_chain_pep   36.3 %    0.0 % (  0%)    4.2 % ( 12%)   29.3 % ( 81%)    2.8 % (  8%)     9.4d    1.105  0.484
+ hybrid_chain_pep_chi   35.7 %    0.0 % (  0%)    4.2 % ( 12%)   28.7 % ( 80%)    2.8 % (  8%)     9.4d    1.104  0.484
+hybrid_chain_pep_chi3   37.1 %    0.0 % (  0%)    4.8 % ( 13%)   29.3 % ( 79%)    3.0 % (  8%)    10.4d    1.133  0.492
    (x % (y%) : x % de TOUS les residus, y % des echecs ; repere : erreur moyenne d'orientation du squelette ; sc local : RMSD chaine laterale dans le repere du squelette ; forme : RMSD apres superposition optimale du residu)
 
 3. Chimie (erreurs par rapport a la vraie structure)

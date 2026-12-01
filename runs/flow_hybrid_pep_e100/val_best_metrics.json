@@ -1,13 +1,13 @@
 {
   "n_residues": 15392,
-  "rmsd_mean": 0.5051604588634611,
-  "rmsd_median": 0.2600799444162677,
+  "rmsd_mean": 0.49389163442229655,
+  "rmsd_median": 0.2600679335232794,
   "rmsd_backbone_mean": 0.2411347084919538,
-  "rmsd_sidechain_mean": 0.6049277142163472,
-  "frac_rmsd_lt_1A": 0.850051975051975,
-  "frac_rmsd_lt_2A": 0.96491683991684,
-  "bond_err_mean": 0.015654711843152765,
-  "angle13_err_mean": 0.022869732184868905,
+  "rmsd_sidechain_mean": 0.5888425274550465,
+  "frac_rmsd_lt_1A": 0.8670088357588358,
+  "frac_rmsd_lt_2A": 0.9654365904365905,
+  "bond_err_mean": 0.015656209694569514,
+  "angle13_err_mean": 0.02286977600186476,
   "best_epoch": 90,
   "sample_steps": 20
 }

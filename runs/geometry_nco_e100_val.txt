@@ -1,12 +1,12 @@
 
 1. Rotameres (chi juste si |delta| <= 40 deg)
-                 chi1  chi1+2 complet   |dchi1|  |dchi2|  |dchi3|  |dchi4|
-       joint   86.4 %  74.2 %  66.9 %      20.8     30.2     53.1     72.7
-       atome   89.1 %  77.3 %  71.1 %      18.9     27.7     45.9     58.9
-    backbone   90.4 %  79.8 %  73.4 %      17.3     25.7     45.9     56.4
-     hybride   90.4 %  79.5 %  73.3 %      17.2     26.0     44.9     56.2
-  hybrid_nco   90.1 %  79.2 %  72.7 %      17.3     26.3     46.1     56.4
-backbone_nco   90.0 %  78.3 %  71.9 %      17.8     27.2     46.6     57.5
+                 chi1  chi1+2 complet complet*   |dchi1|  |dchi2|  |dchi3|  |dchi4|
+       joint   86.9 %  74.6 %  67.7 %   70.4 %      20.0     29.0     53.1     72.7
+       atome   89.5 %  78.0 %  72.1 %   74.6 %      18.4     26.6     45.9     58.9
+    backbone   90.8 %  80.3 %  74.2 %   76.9 %      16.9     25.0     45.9     56.4
+     hybride   90.8 %  79.9 %  73.9 %   76.5 %      16.8     25.3     44.9     56.2
+  hybrid_nco   90.4 %  79.7 %  73.4 %   76.1 %      17.0     25.6     46.1     56.4
+backbone_nco   90.4 %  79.0 %  72.9 %   75.8 %      17.2     26.3     46.6     57.5
 
    chi1 juste par type d'acide amine
  type         joint         atome      backbone       hybride    hybrid_nco  backbone_nco
@@ -27,22 +27,22 @@ backbone_nco   90.0 %  78.3 %  71.9 %      17.8     27.2     46.6     57.5
   THR        81.7 %        83.7 %        85.7 %        83.9 %        82.7 %        84.7 %
   TRP        86.0 %        91.7 %        97.4 %        96.9 %        96.9 %        97.4 %
   TYR        99.0 %        96.7 %        99.0 %        99.0 %        98.6 %        98.6 %
-  VAL        84.5 %        88.7 %        91.0 %        91.1 %        90.8 %        90.3 %
+  VAL        90.8 %        93.9 %        95.6 %        95.0 %        95.0 %        95.8 %
 
 2. Origine des erreurs : residus a RMSD > 1 A, classes en sens de chaine > orientation (> 30 deg) > rotamere > decalage
                echecs  sens de chaine     orientation        rotamere        decalage   repere sc local  forme
-       joint   18.7 %    0.4 % (  2%)    3.2 % ( 17%)   14.2 % ( 76%)    0.9 % (  5%)    11.0d    0.664  0.317
-       atome   17.3 %    0.8 % (  5%)    3.4 % ( 20%)   12.3 % ( 71%)    0.8 % (  5%)    11.9d    0.641  0.291
-    backbone   14.9 %    0.2 % (  1%)    2.1 % ( 14%)   11.7 % ( 79%)    0.8 % (  6%)     9.0d    0.601  0.272
-     hybride   15.1 %    0.3 % (  2%)    2.4 % ( 16%)   11.6 % ( 77%)    0.7 % (  5%)     9.6d    0.605  0.275
-  hybrid_nco   15.4 %    0.3 % (  2%)    2.7 % ( 17%)   11.9 % ( 77%)    0.6 % (  4%)     9.7d    0.604  0.277
-backbone_nco   16.0 %    0.2 % (  1%)    2.6 % ( 16%)   12.4 % ( 77%)    0.9 % (  5%)     9.6d    0.613  0.281
+       joint   15.7 %    0.4 % (  3%)    3.1 % ( 20%)   11.2 % ( 72%)    0.9 % (  6%)    11.0d    0.637  0.296
+       atome   15.2 %    0.8 % (  5%)    3.4 % ( 22%)   10.3 % ( 68%)    0.7 % (  5%)    11.9d    0.623  0.277
+    backbone   13.1 %    0.2 % (  1%)    2.1 % ( 16%)   10.1 % ( 77%)    0.7 % (  6%)     9.0d    0.587  0.261
+     hybride   13.5 %    0.3 % (  2%)    2.4 % ( 18%)   10.2 % ( 75%)    0.6 % (  4%)     9.6d    0.592  0.264
+  hybrid_nco   13.7 %    0.3 % (  2%)    2.7 % ( 19%)   10.2 % ( 75%)    0.6 % (  4%)     9.7d    0.590  0.266
+backbone_nco   14.1 %    0.2 % (  1%)    2.6 % ( 18%)   10.6 % ( 75%)    0.7 % (  5%)     9.6d    0.597  0.269
    (x % (y%) : x % de TOUS les residus, y % des echecs ; repere : erreur moyenne d'orientation du squelette ; sc local : RMSD chaine laterale dans le repere du squelette ; forme : RMSD apres superposition optimale du residu)
 
 3. Chimie (erreurs par rapport a la vraie structure)
                liaisons   angles   CA (D) chiralite   cycles contacts
         vrai                                           0.003    0.2 %
-       joint      0.026     2.33    0.1 %     0.1 %    0.021    0.3 %
+       joint      0.026     2.34    0.1 %     0.1 %    0.021    0.3 %
        atome      0.011     1.09    0.0 %     0.0 %    0.009    0.9 %
     backbone      0.013     1.33    0.5 %     0.5 %    0.011    0.7 %
      hybride      0.014     1.35    0.6 %     0.6 %    0.018    0.8 %
