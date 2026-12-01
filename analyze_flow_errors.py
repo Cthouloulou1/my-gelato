@@ -23,7 +23,7 @@ Pour comparer les modes joint / un atome a la fois / backbone / hybride :
      C(i)-CA(i+1)) et angle diedre omega CA-C-N-CA (plan peptidique, ~180),
      comparees aux vraies valeurs.
 
-Les atomes symetriques (ASP, GLU, PHE, TYR) sont renumerotes au mieux, par
+Les atomes symetriques (ASP, GLU, PHE, TYR, VAL, LEU, ARG) sont renumerotes au mieux, par
 residu, comme pour le RMSD.
 
 Usage :

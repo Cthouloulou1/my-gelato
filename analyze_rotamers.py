@@ -52,7 +52,7 @@ from types import SimpleNamespace
 import numpy as np
 
 import analyze_flow_geometry as geo
-from flow_common import STANDARD
+from flow_common import PERM_SYM, STANDARD
 from make_chimerax_view import load_predictions
 
 SETS = ["val", "test_1_2A", "test_2_3A", "test_3_4A"]
@@ -275,11 +275,16 @@ def main():
                                                                     gargs))
         _, gt, mask, rt, _ = data[names[0]]
         has = geo.CHI_MASK[rt][:, 0]
-        true_chi = geo.chis(gt, rt)
+        # verite brute et echangee (atomes symetriques) : la bibliotheque est
+        # jugee sur la meilleure des deux, comme les modeles (geo.load)
+        raw = np.load(files[0])["gt"].astype(np.float64)
+        true_chi = geo.chis(raw, rt)
+        true_chi_sw = geo.chis(np.take_along_axis(raw, PERM_SYM[rt][..., None], 1), rt)
         (lib_aa, code_aa), (lib_bb, code_bb) = lib.predict(
             rt, None if phi_all is None else phi_all[idx0],
             None if phi_all is None else psi_all[idx0])
-        lib_d = {LIB_NAMES[0]: dchi(lib_aa, true_chi, rt), LIB_NAMES[1]: dchi(lib_bb, true_chi, rt)}
+        lib_d = {ln: np.fmin(dchi(lp, true_chi, rt), dchi(lp, true_chi_sw, rt))
+                 for ln, lp in ((LIB_NAMES[0], lib_aa), (LIB_NAMES[1], lib_bb))}
 
         acc = {}
         for name in names:

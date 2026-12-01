@@ -5,7 +5,7 @@ cube de densite, C-alpha connu au centre du cube, type d'acide amine connu).
 
   - representation atom14 (14 emplacements par residu, masque) ;
   - topologie des liaisons (paires liees 1-2 et 1-3, distances de graphe) ;
-  - atomes symetriques (ASP, GLU, PHE, TYR) pour un RMSD juste ;
+  - atomes symetriques (ASP, GLU, PHE, TYR, VAL, LEU, ARG) pour un RMSD juste ;
   - convention d'axes cube <-> coordonnees et rotation conjointe ;
   - dataset (cube depuis le LMDB + atomes depuis atom14.npz) ;
   - echantillonnage (Euler) et metriques par residu ;
@@ -89,12 +89,20 @@ _SC_BONDS = {
     "VAL": [("CB", "CG1"), ("CB", "CG2")],
 }
 
-# Atomes equivalents par symetrie (convention AlphaFold 2)
+# Atomes equivalents par symetrie : convention AlphaFold 2 (ASP, GLU, PHE, TYR)
+# + les paires dont l'echange laisse les atomes lourds aux memes positions
+# (seuls les noms changent ; la carte ne peut pas les distinguer) : VAL CG1/CG2,
+# LEU CD1/CD2, ARG NH1/NH2. Sans elles, un echange de noms compte comme un
+# chi faux de 120 deg (VAL chi1, LEU chi2) et augmente le RMSD.
+# Utilise par l'evaluation (RMSD, chi) seulement, pas par les loss.
 _SYM_SWAPS = {
     "ASP": [("OD1", "OD2")],
     "GLU": [("OE1", "OE2")],
     "PHE": [("CD1", "CD2"), ("CE1", "CE2")],
     "TYR": [("CD1", "CD2"), ("CE1", "CE2")],
+    "VAL": [("CG1", "CG2")],
+    "LEU": [("CD1", "CD2")],
+    "ARG": [("NH1", "NH2")],
 }
 
 
@@ -538,7 +546,7 @@ def _rmsd(diff2, m):
 def residue_metrics(pred, gt, mask, restype):
     """pred, gt (N,14,3) en A ; mask (N,14) ; restype (N,).
     RMSD par residu (atomes lourds hors C-alpha), avec la meilleure des deux
-    numerotations pour les atomes symetriques (ASP, GLU, PHE, TYR).
+    numerotations pour les atomes symetriques (ASP, GLU, PHE, TYR, VAL, LEU, ARG).
     Retourne un dict de tableaux (N,)."""
     pred, gt, mask = np.asarray(pred), np.asarray(gt), np.asarray(mask, bool).copy()
     restype = np.asarray(restype)

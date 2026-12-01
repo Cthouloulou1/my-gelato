@@ -26,6 +26,8 @@ Deux modèles : un réseau **équivariant SO(3)** (e3nn, nuage de points) et un 
 | `run_flow_nco.sh` | Entraîne les variantes `_nco` (bloc N, C, O puis CB), les évalue et les compare aux modèles e100 |
 | `run_flow_context.sh` | Entraîne les variantes hybrides avec Cα voisins et loss sur la liaison peptidique, puis évalue et analyse |
 | `run_flow_chi.sh` | Ajoute la loss sur les angles χ (`--chi-weight`) au meilleur modèle (`hybrid_chain_pep`), l'évalue avec la référence et lance toutes les analyses (géométrie, erreurs, rotamères, tableau récapitulatif) |
+| `rescore_predictions.py` | Recalcule les métriques de toutes les prédictions de flow sauvegardées (sans inférence) et met à jour les `summary.csv` et figures |
+| `run_rescore.sh` | Réévaluation complète sans inférence : métriques, best-of-K, analyses géométriques, d'erreurs et de rotamères, résumés et graphes |
 | `analyze_flow_geometry.py` | Nature des erreurs (sens de chaîne, orientation du squelette, rotamère χ1–χ4, décalage) et chimie (liaisons, angles, chiralité, planéité des cycles, contacts), à partir des `*_predictions.npz` |
 | `make_chimerax_view.py` | Session ChimeraX d'une portion de protéine : vraie structure, résidus reconstruits par chaque modèle et carte de densité, à partir des prédictions sauvegardées |
 | `make_error_examples.py` | Sessions ChimeraX d'exemples typiques de chaque type d'erreur (sens de chaîne, orientation, rotamère, décalage), avec la densité et la comparaison à un second modèle |
@@ -244,8 +246,9 @@ python evaluate_flow.py --lmdb-path /data/eyerly/splits_preprocessed.lmdb \
 
 Sorties par modèle et ensemble : métriques, RMSD par type d'AA (CSV + PNG), courbe cumulative des
 RMSD, et avec `--write-pdb` un fichier `<PDB>_pred.pdb` et `<PDB>_true.pdb` par entrée à ouvrir avec
-la carte dans ChimeraX. RMSD : atomes lourds hors Cα ; pour ASP, GLU, PHE et TYR, la meilleure des
-deux numérotations des atomes symétriques est retenue.
+la carte dans ChimeraX. RMSD : atomes lourds hors Cα ; pour ASP, GLU, PHE, TYR, VAL, LEU et ARG, la meilleure des
+deux numérotations des atomes symétriques est retenue (VAL CG1/CG2, LEU CD1/CD2 et ARG NH1/NH2 : mêmes
+positions des atomes lourds, seuls les noms changent).
 
 Nature des erreurs et chimie, sans inférence : précision des rotamères (χ juste à ±40°, χ1 par type
 d'acide aminé), classement des résidus à RMSD > 1 Å en sens de chaîne / orientation du squelette
@@ -312,6 +315,15 @@ l'estimation `x̂₁`, pondérée par t ; en mode autorégressif, les atomes des
 à leur position déjà placée. `loss_chi` est suivie à chaque epoch, même avec un poids 0. Suffixe du
 dossier par défaut : `_chi`. `bash run_flow_chi.sh` entraîne `hybrid_chain_pep_chi` (`WEIGHTS="1 3"`
 pour deux poids en parallèle), l'évalue avec `hybrid_chain_pep` et lance toutes les analyses.
+
+**Réévaluation sans inférence.** Après un changement de l'évaluation (par exemple les atomes
+symétriques de `flow_common._SYM_SWAPS`), `bash run_rescore.sh` recalcule tout à partir des
+prédictions sauvegardées : `rescore_predictions.py` (RMSD de chaque `*_predictions.npz`,
+`summary.csv`, figures), `sample_rotamers.py --rescore` (best-of-K à partir des échantillons), puis
+toutes les analyses et résumés. Les étapes qui lisent les données (`analyze_flow_errors.py` section 4,
+`analyze_rotamers.py`) sont sautées si `/data/eyerly` est absent. Dans `analyze_flow_geometry.py`,
+la colonne `complet*` compte le rotamère juste en tolérant les retournements de 180° que la densité ne
+distingue pas (ASN χ2, GLN χ3 : amide O/N ; HIS χ2 : cycle).
 
 **Un exemple par type d'erreur** (`make_error_examples.py`). Le premier `--pred` classe les erreurs ;
 pour chaque type, `--n` résidus typiques (RMSD proche de la médiane du type, chaîne latérale lisible,

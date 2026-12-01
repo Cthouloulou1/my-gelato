@@ -7,7 +7,11 @@ de flow, a partir des fichiers *_predictions.npz (aucune inference).
    vrais. Un chi est juste si |delta chi| <= --chi-tol degres (40 par defaut,
    seuil usuel ; periode 180 deg pour les chi symetriques : ASP chi2, GLU chi3,
    PHE chi2, TYR chi2). Precision chi1, chi1+chi2, rotamere complet, erreur
-   moyenne par chi, et par type d'acide amine.
+   moyenne par chi, et par type d'acide amine. complet* : rotamere complet en
+   tolerant les retournements de 180 deg que la densite ne distingue pas
+   (ASN chi2, GLN chi3 : amide O/N ; HIS chi2 : cycle), chimiquement differents.
+   Les echanges de noms sans effet sur les positions (VAL CG1/CG2, LEU
+   CD1/CD2, ARG NH1/NH2, et ceux d'AlphaFold) sont toujours pris en compte.
 
 2. Origine des erreurs. Chaque residu dont le RMSD depasse --fail-rmsd A est
    classe, dans cet ordre, en :
@@ -73,6 +77,10 @@ CHI_ATOMS = {
     "VAL": [("N", "CA", "CB", "CG1")],
 }
 CHI_PI_PERIODIC = {("ASP", 1), ("GLU", 2), ("PHE", 1), ("TYR", 1)}
+# Retournements de 180 deg du dernier chi que la densite ne distingue pas
+# (amide O/N de ASN, GLN ; cycle de HIS) mais chimiquement differents :
+# comptes faux dans "complet", toleres dans "complet*" (retournements toleres).
+CHI_FLIP = {("ASN", 1), ("GLN", 2), ("HIS", 1)}
 # chiralite : (centre, a, b, c) ; signe du volume (a-centre).((b-centre)x(c-centre))
 CHIRAL = {res: [("CA", "N", "C", "CB")] for res in STANDARD if res != "GLY"}
 CHIRAL["ILE"] = CHIRAL["ILE"] + [("CB", "CA", "CG1", "CG2")]
@@ -93,12 +101,14 @@ def _build():
     chi = np.zeros((n, 4, 4), np.int64)
     chi_mask = np.zeros((n, 4), bool)
     chi_pi = np.zeros((n, 4), bool)
+    chi_flip = np.zeros((n, 4), bool)
     bonds, angles, chiral, rings = [], [], [], []
     for r, res in enumerate(STANDARD):
         for k, quad in enumerate(CHI_ATOMS.get(res, [])):
             chi[r, k] = _slots(res, quad)
             chi_mask[r, k] = True
             chi_pi[r, k] = (res, k) in CHI_PI_PERIODIC
+            chi_flip[r, k] = (res, k) in CHI_FLIP
         bl = [tuple(_slots(res, b)) for b in _bonds(res)]
         bonds.append(bl)
         adj = {}
@@ -109,10 +119,10 @@ def _build():
                        for b in nb[i + 1:]])
         chiral.append([tuple(_slots(res, q)) for q in CHIRAL.get(res, [])])
         rings.append(_slots(res, RINGS[res]) if res in RINGS else None)
-    return chi, chi_mask, chi_pi, bonds, angles, chiral, rings
+    return chi, chi_mask, chi_pi, chi_flip, bonds, angles, chiral, rings
 
 
-CHI, CHI_MASK, CHI_PI, BONDS, ANGLES, CHIRALS, RING_SLOTS = _build()
+CHI, CHI_MASK, CHI_PI, CHI_FLIP_MASK, BONDS, ANGLES, CHIRALS, RING_SLOTS = _build()
 
 # ---------------------------------------------------------------------------
 # Geometrie
@@ -190,6 +200,9 @@ def residue_analysis(pred, gt, mask, rt, rmsd, args):
     ok = (dchi <= args.chi_tol) | ~cm
     out["chi_ok"] = ok
     out["rotamer_ok"] = ok.all(1)
+    # retournements de 180 deg toleres (ASN chi2, GLN chi3, HIS chi2)
+    d_flip = np.where(CHI_FLIP_MASK[rt] & cm, angle_diff(cp, ct, 180.0), dchi)
+    out["rotamer_ok_flip"] = ((d_flip <= args.chi_tol) | ~cm).all(1)
     # repere du squelette
     fp, ft = frames(pred), frames(gt)
     rel = np.einsum("nij,nkj->nik", fp, ft)
@@ -342,7 +355,7 @@ def main():
 
     # 1. rotameres
     print(f"\n1. Rotameres (chi juste si |delta| <= {args.chi_tol:g} deg)")
-    print(f"{'':>{w}s}  {'chi1':>7s} {'chi1+2':>7s} {'complet':>7s}   "
+    print(f"{'':>{w}s}  {'chi1':>7s} {'chi1+2':>7s} {'complet':>7s} {'complet*':>8s}   "
           + "  ".join(f"|dchi{k + 1}|" for k in range(4)))
     rot_rows = []
     for n, a in res.items():
@@ -350,10 +363,12 @@ def main():
         c1 = a["chi_ok"][has1, 0]
         c12 = (a["chi_ok"][:, 0] & a["chi_ok"][:, 1])[has2]
         full = a["rotamer_ok"][has1]
+        flip = a["rotamer_ok_flip"][has1]
         row = {"modele": n, "chi1": c1.mean(), "chi1+2": c12.mean(), "rotamere": full.mean(),
+               "rotamere_retournements_toleres": flip.mean(),
                **{f"dchi{k + 1}": np.nanmean(a["dchi"][:, k]) for k in range(4)}}
         rot_rows.append(row)
-        print(f"{n:>{w}s}  {pct(c1)} {pct(c12)} {pct(full)}   "
+        print(f"{n:>{w}s}  {pct(c1)} {pct(c12)} {pct(full)} {pct(flip):>8s}   "
               + "  ".join(f"{mean(a['dchi'][:, k], '{:5.1f}'):>7s}" for k in range(4)))
 
     print(f"\n   chi1 juste par type d'acide amine")
